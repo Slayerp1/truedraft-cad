@@ -219,7 +219,7 @@ export async function handleCheckoutReturn(params: {
 	const claimCookie = serializeHttpOnlyCookie(CHECKOUT_CLAIM_COOKIE, rawClaimToken, {
 		maxAge: CLAIM_TTL_SECONDS,
 		secure: params.isHttps,
-		path: '/api/checkout/verify',
+		path: '/',
 		sameSite: 'Strict'
 	});
 
@@ -234,7 +234,7 @@ export async function consumeCheckoutClaim(params: {
 	const clearClaimCookie = serializeHttpOnlyCookie(CHECKOUT_CLAIM_COOKIE, '', {
 		maxAge: 0,
 		secure: params.isHttps,
-		path: '/api/checkout/verify',
+		path: '/',
 		sameSite: 'Strict'
 	});
 	const baseHeaders = new Headers({

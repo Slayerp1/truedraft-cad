@@ -55,6 +55,7 @@
 			trackBeginCheckout(tier, finalCents / 100);
 			const res = await fetch('/api/checkout', {
 				method: 'POST',
+				credentials: 'include',
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({
 					tier,

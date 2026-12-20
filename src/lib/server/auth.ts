@@ -3,8 +3,8 @@ export interface SignedInUser {
 	email: string;
 }
 
-export const CHECKOUT_BIND_COOKIE = 'td_checkout_bind';
-export const CHECKOUT_CLAIM_COOKIE = 'td_checkout_claim';
+export const CHECKOUT_BIND_COOKIE = '__Host-td_checkout_bind';
+export const CHECKOUT_CLAIM_COOKIE = '__Host-td_checkout_claim';
 
 export function getSignedInUser(request: Request): SignedInUser | null {
 	const raw = request.headers.get('x-auth-user');
@@ -76,14 +76,16 @@ export function serializeHttpOnlyCookie(
 	value: string,
 	options: { maxAge: number; secure: boolean; path?: string; sameSite?: 'Lax' | 'Strict' }
 ): string {
+	const isHostPrefixed = name.startsWith('__Host-');
+	const path = isHostPrefixed ? '/' : (options.path ?? '/');
 	const parts = [
 		`${name}=${encodeURIComponent(value)}`,
-		`Path=${options.path ?? '/'}`,
+		`Path=${path}`,
 		`Max-Age=${Math.max(0, Math.floor(options.maxAge))}`,
 		'HttpOnly',
 		`SameSite=${options.sameSite ?? 'Lax'}`
 	];
-	if (options.secure) {
+	if (options.secure || isHostPrefixed) {
 		parts.push('Secure');
 	}
 	return parts.join('; ');

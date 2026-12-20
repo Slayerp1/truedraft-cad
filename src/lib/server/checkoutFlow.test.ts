@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { D1Database } from '@cloudflare/workers-types';
 import { describe, expect, it, vi } from 'vitest';
-import { CHECKOUT_BIND_COOKIE, CHECKOUT_CLAIM_COOKIE } from '#lib/server/auth.js';
+import {
+	CHECKOUT_BIND_COOKIE,
+	CHECKOUT_CLAIM_COOKIE,
+	serializeHttpOnlyCookie
+} from '#lib/server/auth.js';
 import {
 	consumeCheckoutClaim,
 	createCheckoutBindToken,
@@ -128,7 +132,9 @@ describe('Checkout return cookie exchange & single-use license claim security', 
 			return makeSyntheticSession({ id: sessionId, client_reference_id: orderId });
 		};
 
-		// 1. Legitimate buyer returns from Stripe with their HttpOnly td_checkout_bind cookie
+		// 1. Legitimate buyer returns from Stripe with their HttpOnly __Host-td_checkout_bind cookie
+		expect(CHECKOUT_BIND_COOKIE.startsWith('__Host-')).toBe(true);
+		expect(CHECKOUT_CLAIM_COOKIE.startsWith('__Host-')).toBe(true);
 		const returnReq = new Request(
 			`https://www.truedraftcad.com/checkout/return?session_id=${sessionId}&ref=${orderId}`,
 			{ headers: { cookie: `${CHECKOUT_BIND_COOKIE}=${rawToken}` } }
@@ -159,10 +165,19 @@ describe('Checkout return cookie exchange & single-use license claim security', 
 					c.includes('HttpOnly') &&
 					c.includes('Secure') &&
 					c.includes('SameSite=Strict') &&
-					c.includes('Path=/api/checkout/verify')
+					c.includes('Path=/') &&
+					!c.includes('Domain=')
 			)
 		).toBe(true);
-		expect(cookies.some((c) => c.startsWith(`${CHECKOUT_BIND_COOKIE}=`) && c.includes('Max-Age=0'))).toBe(true);
+		expect(
+			cookies.some(
+				(c) =>
+					c.startsWith(`${CHECKOUT_BIND_COOKIE}=`) &&
+					c.includes('Max-Age=0') &&
+					c.includes('Secure') &&
+					c.includes('Path=/')
+			)
+		).toBe(true);
 
 		// 2. Client redeems single-use cookie via POST /api/checkout/verify
 		const claimReq = new Request('https://www.truedraftcad.com/api/checkout/verify', {
@@ -469,5 +484,20 @@ describe('Checkout return cookie exchange & single-use license claim security', 
 			status: 303,
 			location: '/studio?template=adu'
 		});
+	});
+
+	it('enforces RFC 6265bis __Host- cookie invariants (Path=/, Secure, no Domain) for edge-proxy pass-through', () => {
+		const header = serializeHttpOnlyCookie(CHECKOUT_CLAIM_COOKIE, 'tok_123', {
+			maxAge: 600,
+			secure: false,
+			path: '/api/checkout/verify',
+			sameSite: 'Strict'
+		});
+		expect(header).toContain('__Host-td_checkout_claim=tok_123');
+		expect(header).toContain('Path=/;');
+		expect(header).not.toContain('Path=/api/checkout/verify');
+		expect(header).toContain('Secure');
+		expect(header).toContain('HttpOnly');
+		expect(header).not.toContain('Domain=');
 	});
 });
