@@ -4,17 +4,19 @@
 	import type { Opening, RoomOverride, Wall } from '#lib/cad/types.js';
 	import { feetToMeters, metersToFeet, parseLength } from '#lib/cad/units.js';
 	import { captureAttribution, getSessionId, trackBeginCheckout, trackEvent } from '#lib/analytics.js';
-		import { applyPromoCents, formatUsdCents, readStoredPromoOffer } from '#lib/promo.js';
-		import type { StudioStore } from './store.svelte.js';
+			import { applyPromoCents, formatUsdCents, readStoredPromoOffer } from '#lib/promo.js';
+			import { classifyTraceUpload, unsupportedTraceMessage } from './traceUpload.js';
+			import type { StudioStore } from './store.svelte.js';
 
-		interface Props {
-			store: StudioStore;
-			open: boolean;
-			onClose: () => void;
-			onTraced?: (info?: { wallCount: number; openingCount: number }) => void;
-		}
+			interface Props {
+				store: StudioStore;
+				open: boolean;
+				onClose: () => void;
+				onTraced?: (info?: { wallCount: number; openingCount: number }) => void;
+				onImportDxf?: (file: File) => void;
+			}
 
-	let { store, open, onClose, onTraced }: Props = $props();
+		let { store, open, onClose, onTraced, onImportDxf }: Props = $props();
 		let modalPromo = $derived.by(() => (open ? readStoredPromoOffer() : null));
 		let singlePriceLabel = $derived(formatUsdCents(applyPromoCents(900, modalPromo)));
 		let proPriceLabel = $derived(formatUsdCents(applyPromoCents(2900, modalPromo)));
@@ -209,12 +211,12 @@
 		}
 	}
 
-	async function processImageFile(file: File): Promise<void> {
-		errorMsg = null;
-		quotaExceeded = false;
+		async function processImageFile(file: File): Promise<void> {
+			errorMsg = null;
+			quotaExceeded = false;
 
-		const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-		if (isPdf) {
+			const { kind, ext } = classifyTraceUpload(file);
+			if (kind === 'pdf') {
 			cleanupPdf();
 			pdfRendering = true;
 			const token = ++pdfRenderToken;
@@ -253,27 +255,47 @@
 			return;
 		}
 
-		const isImage =
-			file.type.startsWith('image/') ||
-			/\.(png|jpe?g|webp|gif|bmp|avif|svg)$/i.test(file.name);
-		if (!isImage) {
-			trackEvent('ai_trace_upload_error', { meta: { reason: 'unsupported', type: file.type || 'unknown' } });
-			errorMsg = 'Please upload or paste a PNG, JPEG, WebP, or PDF floor plan.';
-			return;
-		}
+			if (kind === 'dxf') {
+				if (onImportDxf) {
+					cleanupPdf();
+					onClose();
+					onImportDxf(file);
+					return;
+				}
+				trackEvent('ai_trace_upload_error', {
+					meta: { reason: 'unsupported', type: file.type || 'unknown', ext }
+				});
+				errorMsg = unsupportedTraceMessage('dxf');
+				return;
+			}
 
-		cleanupPdf();
+			const canTryHeicDecode = kind === 'heic' && file.type.toLowerCase().startsWith('image/');
+			if (kind !== 'image' && !canTryHeicDecode) {
+				trackEvent('ai_trace_upload_error', {
+					meta: { reason: 'unsupported', type: file.type || 'unknown', ext }
+				});
+				errorMsg = unsupportedTraceMessage(kind);
+				return;
+			}
 
-		let bitmapUrl: string | null = null;
-		try {
-			bitmapUrl = URL.createObjectURL(file);
-			const img = new Image();
-			await new Promise<void>((resolve, reject) => {
-				img.onload = () => resolve();
-				img.onerror = () =>
-					reject(new Error('Could not decode this image format. Try taking a screenshot and pasting with Ctrl+V / ⌘V.'));
-				img.src = bitmapUrl!;
-			});
+			cleanupPdf();
+
+			let bitmapUrl: string | null = null;
+			try {
+				bitmapUrl = URL.createObjectURL(file);
+				const img = new Image();
+				await new Promise<void>((resolve, reject) => {
+					img.onload = () => resolve();
+					img.onerror = () =>
+						reject(
+							new Error(
+								kind === 'heic'
+									? unsupportedTraceMessage('heic')
+									: 'Could not decode this image format. Try taking a screenshot and pasting with Ctrl+V / ⌘V.'
+							)
+						);
+					img.src = bitmapUrl!;
+				});
 
 			const maxW = 1600;
 			const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;

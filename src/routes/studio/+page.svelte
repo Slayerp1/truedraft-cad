@@ -3078,6 +3078,10 @@
 	{store}
 	open={traceModalOpen}
 	onClose={() => (traceModalOpen = false)}
+	onImportDxf={(file) => {
+		traceModalOpen = false;
+		dxfImportModalRef?.importFile(file);
+	}}
 	onTraced={async (info) => {
 		const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
 		if (info) {

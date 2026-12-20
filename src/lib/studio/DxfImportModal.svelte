@@ -22,6 +22,11 @@
 		fileInput?.click();
 	}
 
+	export function importFile(file: File): void {
+		if (!open) onRequestOpen?.();
+		void handleFile(file);
+	}
+
 	let unitOverride = $state<DxfUnitOverride>('auto');
 	let rawDxfText = $state<string | null>(null);
 	let fileName = $state<string>('');
