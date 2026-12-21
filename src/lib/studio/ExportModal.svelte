@@ -304,16 +304,11 @@
 			);
 		}
 
-		function handleExportStlSplitFloors(): void {
-			if (!multiFloorUnlocked || !stlUnlocked) {
-				focusTier('pro');
-				store.showToast(
-					'Split-by-Floor multi-story .STL export is included in Pro Lifetime ($29). Active-floor .STL is included in Single Project ($9).',
-					'info',
-					4600
-				);
-				return;
-			}
+			function handleExportStlSplitFloors(): void {
+				if (!multiFloorUnlocked || !stlUnlocked) {
+					void startCheckout('pro', 29);
+					return;
+				}
 			const floorExports = compilePlanLevelsToStl(store.plan, {
 				scaleDenominator: stlScale
 			});
@@ -683,18 +678,24 @@
 								{/if}
 						</button>
 
-					{#if store.isMultiLevel}
-						<button
-							type="button"
-							class="btn stl-split-btn"
-							onclick={handleExportStlSplitFloors}
-						>
-							<span>Split by Floor ({store.levels.length} .STL files)</span>
-							{#if !multiFloorUnlocked || !stlUnlocked}
-								<span class="scope-pro-pill mono">Pro $29</span>
-							{/if}
-						</button>
-					{/if}
+						{#if store.isMultiLevel}
+							{@const splitLocked = !multiFloorUnlocked || !stlUnlocked}
+							<button
+								type="button"
+								class="btn stl-split-btn"
+								disabled={splitLocked && checkoutLoadingTier !== null}
+								onclick={handleExportStlSplitFloors}
+							>
+								{#if splitLocked && checkoutLoadingTier === 'pro'}
+									<span>Redirecting to Checkout…</span>
+								{:else}
+									<span>{splitLocked ? `Unlock Split by Floor (${store.levels.length} .STL files)` : `Split by Floor (${store.levels.length} .STL files)`}</span>
+									{#if splitLocked}
+										<span class="scope-pro-pill mono">Pro $29</span>
+									{/if}
+								{/if}
+							</button>
+						{/if}
 
 					<a href="/floor-plan-to-stl" target="_blank" rel="noopener noreferrer" class="stl-calc-link">
 						Bed Fit Calculator →

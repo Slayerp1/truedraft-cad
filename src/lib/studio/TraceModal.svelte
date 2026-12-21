@@ -487,18 +487,24 @@
 				checkoutBusyTier = tier;
 				store.persistNow();
 				try {
-					const utm = captureAttribution();
-						const activePromo = readStoredPromoOffer();
-						const finalCents = applyPromoCents(Math.round(priceUsd * 100), activePromo);
-						trackBeginCheckout(tier, finalCents / 100);
-						const res = await fetch('/api/checkout', {
-						method: 'POST',
-						credentials: 'include',
-						headers: { 'content-type': 'application/json' },
-						body: JSON.stringify({
-							tier,
-							projectId: store.plan.id,
-							promoCode: activePromo?.code,
+						const utm = captureAttribution();
+							const activePromo = readStoredPromoOffer();
+							const finalCents = applyPromoCents(Math.round(priceUsd * 100), activePromo);
+							trackEvent('checkout_click', {
+								tier,
+								valueCents: finalCents,
+								meta: { planId: store.plan.id, source: 'trace_quota' }
+							});
+							trackBeginCheckout(tier, finalCents / 100);
+							const res = await fetch('/api/checkout', {
+							method: 'POST',
+							credentials: 'include',
+							headers: { 'content-type': 'application/json' },
+							body: JSON.stringify({
+								tier,
+								projectId: store.plan.id,
+								email: store.user?.email ?? undefined,
+								promoCode: activePromo?.code,
 							utm: {
 								source: utm.utm_source,
 								medium: utm.utm_medium,
@@ -627,13 +633,13 @@
 							</div>
 						</div>
 					{/if}
-					<input
-						bind:this={fileInputEl}
-						type="file"
-						accept="image/*,.pdf,application/pdf"
-						class="sr-input"
-						onchange={handleFileChange}
-					/>
+						<input
+							bind:this={fileInputEl}
+							type="file"
+							accept="image/*,.pdf,application/pdf,.dxf"
+							class="sr-input"
+							onchange={handleFileChange}
+						/>
 
 				{#if !imageDataUrl}
 					<div

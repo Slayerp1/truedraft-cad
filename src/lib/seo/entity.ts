@@ -104,5 +104,15 @@ export const TRUEDRAFT_SAME_AS: readonly string[] = [
 		'https://www.viralgo.lol/site/truedraftcad.com',
 		'https://www.directree.io/tool/wwwtruedraftcadcom',
 		'https://tolodora.com/software/truedraft-cad',
-		'https://greateststartups.com/products/truedraft-cad'
+		'https://greateststartups.com/products/truedraft-cad',
+		'https://openaltfinder.com/tools/truedraft-cad',
+		'https://qmetrics.net/truedraft-cad',
+		'https://greenrocket.app/launch/truedraft-cad',
+		'https://launch.globaltoolsbox.online/p/pd5a025e6474.html',
+		'https://www.tinyshelf.co/tools/truedraft-cad',
+		'https://navs.site/website/truedraft-cad',
+		'https://makeroo.app/p/truedraft-cad',
+		'https://get-seen.live/product/truedraft-cad',
+		'https://listedstartups.com/companies/truedraft-cad',
+		'https://smartbiztools.io/ai-tools/truedraft-cad/'
 	];
