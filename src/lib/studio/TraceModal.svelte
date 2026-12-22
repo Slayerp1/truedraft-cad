@@ -602,7 +602,7 @@
 										disabled={checkoutBusyTier !== null}
 										onclick={() => startTraceCheckout('pro', 29)}
 									>
-										{checkoutBusyTier === 'pro' ? 'Redirecting…' : `Pro Lifetime · 25 Traces (${proPriceLabel})`}
+										{checkoutBusyTier === 'pro' ? 'Redirecting…' : `Pro Lifetime · Unlimited + 25 Traces (${proPriceLabel})`}
 									</button>
 									<button
 										type="button"
@@ -610,7 +610,7 @@
 										disabled={checkoutBusyTier !== null}
 										onclick={() => startTraceCheckout('single', 9)}
 									>
-										{checkoutBusyTier === 'single' ? 'Redirecting…' : `Single Project · 5 Traces (${singlePriceLabel})`}
+										{checkoutBusyTier === 'single' ? 'Redirecting…' : `Single Project · 5 Traces + PDF/DXF/STL (${singlePriceLabel})`}
 									</button>
 								{:else}
 									<button
@@ -619,7 +619,7 @@
 										disabled={checkoutBusyTier !== null}
 										onclick={() => startTraceCheckout('single', 9)}
 									>
-										{checkoutBusyTier === 'single' ? 'Redirecting…' : `Single Project · 5 Traces (${singlePriceLabel})`}
+										{checkoutBusyTier === 'single' ? 'Redirecting…' : `Single Project · 5 Traces + PDF/DXF/STL (${singlePriceLabel})`}
 									</button>
 									<button
 										type="button"
@@ -627,10 +627,11 @@
 										disabled={checkoutBusyTier !== null}
 										onclick={() => startTraceCheckout('pro', 29)}
 									>
-										{checkoutBusyTier === 'pro' ? 'Redirecting…' : `Pro Lifetime · 25 Traces (${proPriceLabel})`}
+										{checkoutBusyTier === 'pro' ? 'Redirecting…' : `Pro Lifetime · Unlimited + 25 Traces (${proPriceLabel})`}
 									</button>
 								{/if}
 							</div>
+							<div class="quota-note">One-time payment via Stripe · No subscription · Instant unlock · 14-day money-back guarantee.</div>
 						</div>
 					{/if}
 						<input

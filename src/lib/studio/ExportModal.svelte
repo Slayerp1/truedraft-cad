@@ -190,9 +190,6 @@
 				scale: store.plan.scale,
 				allLevels: false
 			});
-			trackEvent('export_pdf', {
-				meta: { watermarked: true, sheetSize: store.plan.sheetSize, allLevels: false }
-			});
 			store.showToast(
 				`Downloaded watermarked proof PDF (${actualScaleLabel}${scaleFitted ? ' · fitted' : ''}). Unlock clean sheets, DXF, OBJ & STL from $9.`,
 				'info',
@@ -222,9 +219,6 @@
 				scale: store.plan.scale,
 				allLevels: useAllLevels
 			});
-			trackEvent('export_pdf', {
-				meta: { watermarked: false, sheetSize: store.plan.sheetSize, allLevels: useAllLevels }
-			});
 			store.showToast(
 				`Downloaded ${useAllLevels ? `${store.levels.length}-Floor ` : ''}Blueprint PDF (${actualScaleLabel}${scaleFitted ? ' · fitted' : ''}).`,
 				'success',
@@ -240,7 +234,6 @@
 			const dxf = compilePlanToDxf(store.plan, store.computed);
 			downloadBlob(dxf, `${slugName()}.dxf`, 'application/dxf');
 			store.trackFunnel('export_dxf');
-			trackEvent('export_dxf');
 			store.showToast('Downloaded layered AutoCAD .DXF (R12 AIA layers).', 'success');
 		}
 
@@ -253,7 +246,6 @@
 			const obj = compilePlanToObj(store.plan, store.computed, { allLevels: useAllLevels });
 			downloadBlob(obj, `${slugName()}.obj`, 'text/plain;charset=utf-8');
 			store.trackFunnel('export_obj', { allLevels: useAllLevels });
-			trackEvent('export_obj', { meta: { allLevels: useAllLevels } });
 			store.showToast(
 				useAllLevels
 					? `Downloaded stacked ${store.levels.length}-floor 3D .OBJ architectural mesh.`
@@ -290,13 +282,6 @@
 				allLevels: useAllLevels,
 				mode: useAllLevels ? 'stacked' : 'single'
 			});
-			trackEvent('export_stl', {
-				meta: {
-					scaleDenominator: stlScale,
-					allLevels: useAllLevels,
-					mode: useAllLevels ? 'stacked' : 'single'
-				}
-			});
 			store.showToast(
 				`Downloaded ${useAllLevels ? `stacked ${store.levels.length}-floor ` : ''}3D-print .STL (1:${stlScale}, ${Math.round(fp.widthMm)}×${Math.round(fp.depthMm)}×${Math.round(fp.heightMm)} mm).`,
 				'success',
@@ -324,13 +309,6 @@
 				allLevels: true,
 				mode: 'split_floors',
 				floors: floorExports.length
-			});
-			trackEvent('export_stl', {
-				meta: {
-					scaleDenominator: stlScale,
-					mode: 'split_floors',
-					floors: floorExports.length
-				}
 			});
 			store.showToast(
 				`Downloaded ${floorExports.length} bed-aligned floor .STL files (1:${stlScale}) for lift-off assembly.`,

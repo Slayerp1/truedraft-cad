@@ -114,5 +114,13 @@ export const TRUEDRAFT_SAME_AS: readonly string[] = [
 		'https://makeroo.app/p/truedraft-cad',
 		'https://get-seen.live/product/truedraft-cad',
 		'https://listedstartups.com/companies/truedraft-cad',
-		'https://smartbiztools.io/ai-tools/truedraft-cad/'
+		'https://smartbiztools.io/ai-tools/truedraft-cad/',
+		'https://hunt0.com/products/truedraft-cad',
+		'https://www.aat.ee/projects/truedraft-cad',
+		'https://aicoming.net/tool/truedraftcad-com',
+		'https://ainave.com/products/truedraft-cad',
+		'https://openupvote.com/project/truedraft-cad-1',
+		'https://agentlocker.ai/agent/truedraft-cad',
+		'https://aitoolsrecap.com/Product/truedraft-cad',
+		'https://founderhood.app/business/truedraft-cad'
 	];
