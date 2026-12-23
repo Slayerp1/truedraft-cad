@@ -256,11 +256,15 @@
 
 			function handleExportStl(): void {
 				if (useAllLevels && !multiFloorUnlocked) {
-					void startCheckout('pro', 29);
+					void startCheckout('pro', 29, 'stl_card');
 					return;
 				}
 				if (!stlUnlocked) {
-					void startCheckout(store.license.licensed ? 'pro' : 'single', store.license.licensed ? 29 : 9);
+					void startCheckout(
+						store.license.licensed ? 'pro' : 'single',
+						store.license.licensed ? 29 : 9,
+						'stl_card'
+					);
 					return;
 				}
 			const stl = compilePlanToStl(store.plan, store.computed, {
@@ -290,8 +294,8 @@
 		}
 
 			function handleExportStlSplitFloors(): void {
-				if (!multiFloorUnlocked || !stlUnlocked) {
-					void startCheckout('pro', 29);
+				if (!multiFloorUnlocked) {
+					void startCheckout('pro', 29, 'stl_split');
 					return;
 				}
 			const floorExports = compilePlanLevelsToStl(store.plan, {
@@ -357,22 +361,26 @@
 				store.showToast('Saved project file (.truedraft.json).', 'success');
 			}
 
-		async function startCheckout(tier: 'single' | 'pro' | 'studio', priceUsd: number): Promise<void> {
-			if (checkoutLoadingTier) return;
-			checkoutLoadingTier = tier;
-			checkoutError = null;
-			store.persistNow();
-			let redirecting = false;
+			async function startCheckout(
+				tier: 'single' | 'pro' | 'studio',
+				priceUsd: number,
+				source?: string
+			): Promise<void> {
+				if (checkoutLoadingTier) return;
+				checkoutLoadingTier = tier;
+				checkoutError = null;
+				store.persistNow();
+				let redirecting = false;
 
-				try {
-					const attr = captureAttribution();
-					const activePromo = modalPromo ?? readStoredPromoOffer();
-					const finalCents = applyPromoCents(Math.round(priceUsd * 100), activePromo);
-				trackEvent('checkout_click', {
-					tier,
-					valueCents: finalCents,
-					meta: { planId: store.plan.id }
-				});
+					try {
+						const attr = captureAttribution();
+						const activePromo = modalPromo ?? readStoredPromoOffer();
+						const finalCents = applyPromoCents(Math.round(priceUsd * 100), activePromo);
+					trackEvent('checkout_click', {
+						tier,
+						valueCents: finalCents,
+						meta: source ? { planId: store.plan.id, source } : { planId: store.plan.id }
+					});
 				trackBeginCheckout(tier, finalCents / 100);
 
 			const res = await fetch('/api/checkout', {
@@ -842,9 +850,9 @@
 													class="btn tier-cta"
 													class:btn-primary={isRecommended}
 													class:btn-dark={!isRecommended}
-													disabled={checkoutLoadingTier !== null}
-													onclick={() => startCheckout(t.tier, t.priceUsd)}
-												>
+														disabled={checkoutLoadingTier !== null}
+														onclick={() => startCheckout(t.tier, t.priceUsd, 'hero_card')}
+													>
 														{#if checkoutLoadingTier === t.tier}
 															Redirecting to Checkout…
 														{:else}
@@ -870,9 +878,39 @@
 														</button>
 													</div>
 												</div>
-											{#if pdfExportedInSession}
-												{@render partnerRenderCallout()}
-											{/if}
+												{#if pdfExportedInSession}
+													{@const singleProofLabel = formatUsdCents(applyPromoCents(900, modalPromo))}
+													{@const proProofLabel = formatUsdCents(applyPromoCents(2900, modalPromo))}
+													<div class="proof-upgrade-strip" role="status">
+														<div class="proof-upgrade-copy">
+															<strong>Watermarked proof PDF downloaded.</strong>
+															<span>Like how your sheet looks? Remove the watermark and unlock clean Blueprint PDF, AutoCAD .DXF, 3D .OBJ/.STL &amp; CSV takeoff right now — your plan stays saved in this tab.</span>
+														</div>
+														<div class="proof-upgrade-actions">
+															<button
+																type="button"
+																class="btn btn-primary btn-sm"
+																disabled={checkoutLoadingTier !== null}
+																onclick={() => startCheckout('single', 9, 'proof_pdf_upgrade')}
+															>
+																{checkoutLoadingTier === 'single'
+																	? 'Redirecting…'
+																	: `Remove Watermark (${singleProofLabel})`}
+															</button>
+															<button
+																type="button"
+																class="btn btn-sm"
+																disabled={checkoutLoadingTier !== null}
+																onclick={() => startCheckout('pro', 29, 'proof_pdf_upgrade')}
+															>
+																{checkoutLoadingTier === 'pro'
+																	? 'Redirecting…'
+																	: `Unlock Pro Lifetime (${proProofLabel})`}
+															</button>
+														</div>
+													</div>
+													{@render partnerRenderCallout()}
+												{/if}
 									</section>
 
 								<!-- Sheet Settings & Deliverables Included on Unlock -->
@@ -1185,7 +1223,7 @@
 													class:btn-primary={t.tier === 'pro'}
 													class:btn-dark={t.tier === 'studio'}
 													disabled={isCurrent || checkoutLoadingTier !== null}
-													onclick={() => startCheckout(t.tier, t.priceUsd)}
+													onclick={() => startCheckout(t.tier, t.priceUsd, 'licensed_upgrade')}
 												>
 													{#if isCurrent}
 														Current License
@@ -1685,6 +1723,40 @@
 			.free-proof-label {
 				font-size: 12px;
 				color: var(--td-ink-secondary);
+			}
+
+			.proof-upgrade-strip {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 12px;
+				flex-wrap: wrap;
+				padding: 10px 12px;
+				background: #eff6ff;
+				border: 1px solid #bfdbfe;
+				border-radius: var(--radius-sm);
+			}
+
+			.proof-upgrade-copy {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+				flex: 1 1 260px;
+				font-size: 12px;
+				line-height: 1.4;
+				color: #1e3a8a;
+			}
+
+			.proof-upgrade-copy strong {
+				font-size: 12.5px;
+				color: #1e40af;
+			}
+
+			.proof-upgrade-actions {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
 			}
 
 			.free-proof-actions {

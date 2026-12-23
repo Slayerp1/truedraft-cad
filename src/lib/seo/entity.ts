@@ -122,5 +122,10 @@ export const TRUEDRAFT_SAME_AS: readonly string[] = [
 		'https://openupvote.com/project/truedraft-cad-1',
 		'https://agentlocker.ai/agent/truedraft-cad',
 		'https://aitoolsrecap.com/Product/truedraft-cad',
-		'https://founderhood.app/business/truedraft-cad'
+		'https://founderhood.app/business/truedraft-cad',
+		'https://www.showmysites.com/truedraftcad/truedraft-cad/',
+		'https://toolradar.com/tools/truedraft-cad',
+		'https://kickproduct.com/products/truedraft-cad',
+		'https://launcholio.com/product/truedraft-cad',
+		'https://promoteindex.com/p/truedraft-cad'
 	];
